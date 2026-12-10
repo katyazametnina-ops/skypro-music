@@ -13,7 +13,6 @@
   margin-right: 15px;
 }
 
-/* Обертка для каждой кнопки, чтобы позиционировать попап относительно неё */
 .filter__wrapper {
   position: relative;
   margin-right: 10px;
@@ -37,14 +36,11 @@
   border-color: #d9b6ff;
   color: #d9b6ff;
 }
-
-/* Активное состояние кнопки (когда фильтр открыт) */
 .filter__button.active {
   border-color: #ad61ff;
   color: #ad61ff;
 }
 
-/* Всплывающее окно под кнопкой */
 .filter__popup {
   position: absolute;
   top: calc(100% + 10px);
@@ -55,8 +51,6 @@
   z-index: 10;
   box-sizing: border-box;
 }
-
-/* Стилизация скролла и списка из задания */
 .filter__list {
   color: white;
   display: flex;
@@ -68,6 +62,7 @@
   width: max-content;
   max-width: 248px;
   padding-right: 20px;
+  overflow-x: hidden;
 }
 
 .filter__list::-webkit-scrollbar {
@@ -83,12 +78,11 @@
   border-radius: 2px;
 }
 
-/* Элемент выпадающего списка */
 .filter__item {
   font-size: 20px;
   line-height: 24px;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
   transition: color 0.15s ease;
 }
 
