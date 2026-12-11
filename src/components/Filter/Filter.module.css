@@ -13,6 +13,11 @@
   margin-right: 15px;
 }
 
+.filter__wrapper {
+  position: relative;
+  margin-right: 10px;
+}
+
 .filter__button {
   font-style: normal;
   font-weight: 400;
@@ -21,20 +26,67 @@
   border: 1px solid #ffffff;
   border-radius: 60px;
   padding: 6px 20px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.filter__button:not(:last-child) {
-  margin-right: 10px;
-}
-
-.btnText:hover {
+.filter__button:hover {
   border-color: #d9b6ff;
   color: #d9b6ff;
-  cursor: pointer;
 }
-
-.btnText:active {
+.filter__button.active {
   border-color: #ad61ff;
   color: #ad61ff;
+}
+
+.filter__popup {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  background-color: #313131;
+  padding: 34px;
+  border-radius: 28px;
+  z-index: 10;
+  box-sizing: border-box;
+}
+.filter__list {
+  color: white;
+  display: flex;
+  gap: 28px;
+  height: max-content;
+  max-height: 237px;
+  overflow-y: auto;
+  flex-direction: column;
+  width: max-content;
+  max-width: 248px;
+  padding-right: 20px;
+  overflow-x: hidden;
+}
+
+.filter__list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.filter__list::-webkit-scrollbar-track {
+  background-color: rgba(75, 73, 73, 1);
+}
+
+.filter__list::-webkit-scrollbar-thumb {
+  background-color: white;
+  border-radius: 2px;
+}
+
+.filter__item {
+  font-size: 20px;
+  line-height: 24px;
   cursor: pointer;
+  white-space: normal;
+  transition: color 0.15s ease;
+}
+
+.filter__item:hover {
+  color: #b672ff;
+  text-decoration: underline;
 }

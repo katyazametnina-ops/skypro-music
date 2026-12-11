@@ -1,0 +1,51 @@
+import { TrackType } from "@/types/track";
+
+export const TRACKS: TrackType[] = [
+  {
+    id: 1,
+    title: "Guilt",
+    author: "Nero",
+    album: "Welcome Reality",
+    time: "4:44",
+    year: 2011,
+    genre: "Электронная",
+  },
+  {
+    id: 2,
+    title: "Elektro",
+    author: "Dynoro, Outwork, Mr. Gee",
+    album: "Elektro",
+    time: "2:22",
+    year: 2019,
+    genre: "Танцевальная",
+  },
+  {
+    id: 3,
+    title: "I’m Fire",
+    author: "Ali Bakgor",
+    album: "I’m Fire",
+    time: "2:22",
+    year: 2020,
+    genre: "Поп",
+  },
+  {
+    id: 4,
+    title: "Non Stop",
+    titleSpan: "(Remix)",
+    author: "Стоункат, Psychopath",
+    album: "Non Stop",
+    time: "4:12",
+    year: 2021,
+    genre: "Хип-хоп",
+  },
+  {
+    id: 5,
+    title: "Run Run",
+    titleSpan: "(feat. AR/CO)",
+    author: "Jaded, Will Clarke, AR/CO",
+    album: "Run Run",
+    time: "2:54",
+    year: 2022,
+    genre: "Электронная",
+  },
+];
