@@ -9,6 +9,7 @@ export const TRACKS: TrackType[] = [
     time: "4:44",
     year: 2011,
     genre: "Электронная",
+    track_file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
   },
   {
     id: 2,
@@ -18,6 +19,7 @@ export const TRACKS: TrackType[] = [
     time: "2:22",
     year: 2019,
     genre: "Танцевальная",
+    track_file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
   },
   {
     id: 3,
@@ -27,6 +29,7 @@ export const TRACKS: TrackType[] = [
     time: "2:22",
     year: 2020,
     genre: "Поп",
+    track_file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
   },
   {
     id: 4,
@@ -37,6 +40,7 @@ export const TRACKS: TrackType[] = [
     time: "4:12",
     year: 2021,
     genre: "Хип-хоп",
+    track_file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
   },
   {
     id: 5,
@@ -47,5 +51,6 @@ export const TRACKS: TrackType[] = [
     time: "2:54",
     year: 2022,
     genre: "Электронная",
+    track_file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
   },
 ];
