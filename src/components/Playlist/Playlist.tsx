@@ -21,16 +21,11 @@ export default function Playlist() {
         </div>
       </div>
       <div className={styles.content__playlist}>
-        {TRACKS.map((track) => (
-          <Track
-            key={track.id}
-            title={track.title}
-            titleSpan={track.titleSpan}
-            author={track.author}
-            album={track.album}
-            time={track.time}
-          />
-        ))}
+        <div className={styles.content__playlist}>
+          {TRACKS.map((track) => (
+            <Track key={track.id} track={track} />
+          ))}
+        </div>
       </div>
     </div>
   );
