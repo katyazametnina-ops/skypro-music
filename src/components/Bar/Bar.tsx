@@ -16,23 +16,18 @@ export default function Bar() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const togglePlay = () => {
-    if (!audioRef.current) return;
-
-    if (isPlaying) {
-      audioRef.current.pause();
-      dispatch(setIsPlaying(false));
-    } else {
-      audioRef.current.play();
-      dispatch(setIsPlaying(true));
-    }
+    dispatch(setIsPlaying(!isPlaying));
   };
 
   useEffect(() => {
-    if (currentTrack && audioRef.current) {
-      audioRef.current.play();
-      dispatch(setIsPlaying(true));
+    if (!audioRef.current || !currentTrack) return;
+
+    if (isPlaying) {
+      audioRef.current.play().catch(() => {});
+    } else {
+      audioRef.current.pause();
     }
-  }, [currentTrack, dispatch]);
+  }, [isPlaying, currentTrack]);
 
   if (!currentTrack) {
     return null;

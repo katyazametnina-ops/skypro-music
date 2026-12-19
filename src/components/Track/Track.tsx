@@ -4,7 +4,7 @@ import Link from "next/link";
 import cn from "classnames";
 import { TrackType } from "@/types/track";
 import { useAppDispatch, useAppSelector } from "@/store/store";
-import { setCurrentTrack } from "@/store/features/trackSlice";
+import { setCurrentTrack, setIsPlaying } from "@/store/features/trackSlice";
 import styles from "./Track.module.css";
 
 type TrackProps = {
@@ -20,7 +20,11 @@ export default function Track({ track }: TrackProps) {
   const isCurrent = currentTrack?.id === track.id;
 
   const handleTrackClick = () => {
-    dispatch(setCurrentTrack(track));
+    if (isCurrent) {
+      dispatch(setIsPlaying(!isPlaying));
+    } else {
+      dispatch(setCurrentTrack(track));
+    }
   };
 
   return (
