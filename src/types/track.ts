@@ -7,4 +7,5 @@ export type TrackType = {
   time: string;
   year: number;
   genre: string;
+  track_file: string;
 };

@@ -1,10 +1,46 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import cn from "classnames";
+import { useAppDispatch, useAppSelector } from "@/store/store";
+import { setIsPlaying } from "@/store/features/trackSlice";
 import styles from "./Bar.module.css";
 
 export default function Bar() {
+  const dispatch = useAppDispatch();
+
+  const currentTrack = useAppSelector((state) => state.tracks.currentTrack);
+  const isPlaying = useAppSelector((state) => state.tracks.isPlaying);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const togglePlay = () => {
+    dispatch(setIsPlaying(!isPlaying));
+  };
+
+  useEffect(() => {
+    if (!audioRef.current || !currentTrack) return;
+
+    if (isPlaying) {
+      audioRef.current.play().catch(() => {});
+    } else {
+      audioRef.current.pause();
+    }
+  }, [isPlaying, currentTrack]);
+
+  if (!currentTrack) {
+    return null;
+  }
+
   return (
     <div className={styles.bar}>
+      <audio
+        ref={audioRef}
+        src={currentTrack.track_file}
+        onEnded={() => dispatch(setIsPlaying(false))}
+      />
+
       <div className={styles.bar__content}>
         <div className={styles.bar__playerProgress}></div>
         <div className={styles.bar__playerBlock}>
@@ -15,11 +51,20 @@ export default function Bar() {
                   <use xlinkHref="/img/icon/sprite.svg#icon-prev"></use>
                 </svg>
               </div>
-              <div className={cn(styles.player__btnPlay, styles.btn)}>
+
+              <div
+                className={cn(styles.player__btnPlay, styles.btn)}
+                onClick={togglePlay}
+              >
                 <svg className={styles.player__btnPlaySvg}>
-                  <use xlinkHref="/img/icon/sprite.svg#icon-play"></use>
+                  {isPlaying ? (
+                    <use xlinkHref="/img/icon/sprite.svg#icon-pause"></use>
+                  ) : (
+                    <use xlinkHref="/img/icon/sprite.svg#icon-play"></use>
+                  )}
                 </svg>
               </div>
+
               <div className={styles.player__btnNext}>
                 <svg className={styles.player__btnNextSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-next"></use>
@@ -36,6 +81,7 @@ export default function Bar() {
                 </svg>
               </div>
             </div>
+
             <div className={styles.player__trackPlay}>
               <div className={styles.trackPlay__contain}>
                 <div className={styles.trackPlay__image}>
@@ -45,12 +91,12 @@ export default function Bar() {
                 </div>
                 <div className={styles.trackPlay__author}>
                   <Link className={styles.trackPlay__authorLink} href="#">
-                    Ты та...
+                    {currentTrack.title}
                   </Link>
                 </div>
                 <div className={styles.trackPlay__album}>
                   <Link className={styles.trackPlay__albumLink} href="#">
-                    Баста
+                    {currentTrack.author}
                   </Link>
                 </div>
               </div>
@@ -68,6 +114,7 @@ export default function Bar() {
               </div>
             </div>
           </div>
+
           <div className={styles.bar__volumeBlock}>
             <div className={styles.volume__content}>
               <div className={styles.volume__image}>
