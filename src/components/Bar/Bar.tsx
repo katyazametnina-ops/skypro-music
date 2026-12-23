@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import cn from "classnames";
 import { useAppDispatch, useAppSelector } from "@/store/store";
 import { setIsPlaying } from "@/store/features/trackSlice";
 import styles from "./Bar.module.css";
+
+const formatTime = (time: number) => {
+  if (isNaN(time) || time === 0) return "00:00";
+  const minutes = Math.floor(time / 60);
+  const seconds = Math.floor(time % 60);
+  return `${minutes < 10 ? "0" : ""}${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+};
 
 export default function Bar() {
   const dispatch = useAppDispatch();
@@ -15,8 +22,31 @@ export default function Bar() {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const [currentTime, setCurrentTime] = useState<number>(0);
+  const [duration, setDuration] = useState<number>(0);
+
   const togglePlay = () => {
     dispatch(setIsPlaying(!isPlaying));
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newTime = Number(e.target.value);
+    if (audioRef.current) {
+      audioRef.current.currentTime = newTime;
+    }
+    setCurrentTime(newTime);
+  };
+
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setCurrentTime(audioRef.current.currentTime);
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
+    }
   };
 
   useEffect(() => {
@@ -38,11 +68,26 @@ export default function Bar() {
       <audio
         ref={audioRef}
         src={currentTrack.track_file}
+        onTimeUpdate={handleTimeUpdate}
+        onLoadedMetadata={handleLoadedMetadata}
         onEnded={() => dispatch(setIsPlaying(false))}
       />
 
       <div className={styles.bar__content}>
-        <div className={styles.bar__playerProgress}></div>
+        <div className={styles.bar__time}>
+          {formatTime(currentTime)} / {formatTime(duration)}
+        </div>
+
+        <input
+          className={styles.bar__playerProgress}
+          type="range"
+          min={0}
+          max={duration || 0}
+          value={currentTime}
+          step={0.01}
+          onChange={handleSeek}
+        />
+
         <div className={styles.bar__playerBlock}>
           <div className={styles.bar__player}>
             <div className={styles.player__controls}>
