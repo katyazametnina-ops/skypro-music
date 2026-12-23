@@ -4,7 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import cn from "classnames";
 import { useAppDispatch, useAppSelector } from "@/store/store";
-import { setIsPlaying } from "@/store/features/trackSlice";
+import {
+  setIsPlaying,
+  setIsShuffled,
+  setNextTrack,
+  setPrevTrack,
+} from "@/store/features/trackSlice";
 import styles from "./Bar.module.css";
 
 const formatTime = (time: number) => {
@@ -19,15 +24,42 @@ export default function Bar() {
 
   const currentTrack = useAppSelector((state) => state.tracks.currentTrack);
   const isPlaying = useAppSelector((state) => state.tracks.isPlaying);
+  const isShuffled = useAppSelector((state) => state.tracks.isShuffled);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
   const [volume, setVolume] = useState<number>(0.5);
+  const [isLoop, setIsLoop] = useState<boolean>(false);
 
   const togglePlay = () => {
     dispatch(setIsPlaying(!isPlaying));
+  };
+
+  const handlePrev = () => {
+    dispatch(setPrevTrack());
+  };
+
+  const handleNext = () => {
+    dispatch(setNextTrack());
+  };
+
+  const handleLoop = () => {
+    if (audioRef.current) {
+      audioRef.current.loop = !isLoop;
+    }
+    setIsLoop(!isLoop);
+  };
+
+  const handleShuffle = () => {
+    dispatch(setIsShuffled(!isShuffled));
+  };
+
+  const handleEnded = () => {
+    if (!isLoop) {
+      dispatch(setNextTrack());
+    }
   };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,6 +82,7 @@ export default function Bar() {
     }
   };
 
+  // Громкость
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newVolume = Number(e.target.value);
     setVolume(newVolume);
@@ -81,7 +114,7 @@ export default function Bar() {
         src={currentTrack.track_file}
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
-        onEnded={() => dispatch(setIsPlaying(false))}
+        onEnded={handleEnded}
       />
 
       <div className={styles.bar__content}>
@@ -102,7 +135,7 @@ export default function Bar() {
         <div className={styles.bar__playerBlock}>
           <div className={styles.bar__player}>
             <div className={styles.player__controls}>
-              <div className={styles.player__btnPrev}>
+              <div className={styles.player__btnPrev} onClick={handlePrev}>
                 <svg className={styles.player__btnPrevSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-prev"></use>
                 </svg>
@@ -121,17 +154,29 @@ export default function Bar() {
                 </svg>
               </div>
 
-              <div className={styles.player__btnNext}>
+              <div className={styles.player__btnNext} onClick={handleNext}>
                 <svg className={styles.player__btnNextSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-next"></use>
                 </svg>
               </div>
-              <div className={cn(styles.player__btnRepeat, styles.btnIcon)}>
+
+              <div
+                className={cn(styles.player__btnRepeat, styles.btnIcon, {
+                  [styles.btnIconActive]: isLoop,
+                })}
+                onClick={handleLoop}
+              >
                 <svg className={styles.player__btnRepeatSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-repeat"></use>
                 </svg>
               </div>
-              <div className={cn(styles.player__btnShuffle, styles.btnIcon)}>
+
+              <div
+                className={cn(styles.player__btnShuffle, styles.btnIcon, {
+                  [styles.btnIconActive]: isShuffled,
+                })}
+                onClick={handleShuffle}
+              >
                 <svg className={styles.player__btnShuffleSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-shuffle"></use>
                 </svg>

@@ -304,3 +304,14 @@
   background: #b672ff;
   cursor: pointer;
 }
+
+.player__btnPrev,
+.player__btnNext,
+.player__btnRepeat,
+.player__btnShuffle {
+  cursor: pointer;
+}
+
+.btnIconActive svg {
+  stroke: #ffffff;
+}

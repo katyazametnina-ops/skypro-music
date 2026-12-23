@@ -57,18 +57,44 @@ const trackSlice = createSlice({
     },
 
     setNextTrack: (state) => {
-      const activeList = state.isShuffled
-        ? state.shuffledPlaylist
-        : state.playlist;
-      if (!state.currentTrack || activeList.length === 0) return;
+      if (!state.currentTrack) return;
 
-      const currentIndex = activeList.findIndex(
-        (track) => track.id === state.currentTrack?.id,
-      );
+      if (state.isShuffled) {
+        const activeList =
+          state.shuffledPlaylist.length > 0
+            ? state.shuffledPlaylist
+            : state.playlist;
+        const currentIndex = activeList.findIndex(
+          (track) => track.id === state.currentTrack?.id,
+        );
 
-      if (currentIndex !== -1 && currentIndex < activeList.length - 1) {
-        state.currentTrack = activeList[currentIndex + 1];
+        if (currentIndex !== -1 && currentIndex < activeList.length - 1) {
+          state.currentTrack = activeList[currentIndex + 1];
+        } else {
+          const newShuffled = shuffleArray(state.playlist);
+
+          if (
+            newShuffled.length > 1 &&
+            newShuffled[0].id === state.currentTrack.id
+          ) {
+            state.currentTrack = newShuffled[1];
+          } else {
+            state.currentTrack = newShuffled[0];
+          }
+          state.shuffledPlaylist = newShuffled;
+        }
         state.isPlaying = true;
+      } else {
+        const currentIndex = state.playlist.findIndex(
+          (track) => track.id === state.currentTrack?.id,
+        );
+
+        if (currentIndex !== -1 && currentIndex < state.playlist.length - 1) {
+          state.currentTrack = state.playlist[currentIndex + 1];
+          state.isPlaying = true;
+        } else {
+          state.isPlaying = false;
+        }
       }
     },
 
