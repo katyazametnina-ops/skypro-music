@@ -24,6 +24,7 @@ export default function Bar() {
 
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
+  const [volume, setVolume] = useState<number>(0.5);
 
   const togglePlay = () => {
     dispatch(setIsPlaying(!isPlaying));
@@ -49,15 +50,25 @@ export default function Bar() {
     }
   };
 
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newVolume = Number(e.target.value);
+    setVolume(newVolume);
+    if (audioRef.current) {
+      audioRef.current.volume = newVolume;
+    }
+  };
+
   useEffect(() => {
     if (!audioRef.current || !currentTrack) return;
+
+    audioRef.current.volume = volume;
 
     if (isPlaying) {
       audioRef.current.play().catch(() => {});
     } else {
       audioRef.current.pause();
     }
-  }, [isPlaying, currentTrack]);
+  }, [isPlaying, currentTrack, volume]);
 
   if (!currentTrack) {
     return null;
@@ -172,6 +183,11 @@ export default function Bar() {
                   className={cn(styles.volume__progressLine, styles.btn)}
                   type="range"
                   name="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={volume}
+                  onChange={handleVolumeChange}
                 />
               </div>
             </div>
