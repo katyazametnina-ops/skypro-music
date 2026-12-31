@@ -1,33 +1,107 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import cn from "classnames";
 import { useAppDispatch, useAppSelector } from "@/store/store";
-import { setIsPlaying } from "@/store/features/trackSlice";
+import {
+  setIsPlaying,
+  setIsShuffled,
+  setNextTrack,
+  setPrevTrack,
+} from "@/store/features/trackSlice";
 import styles from "./Bar.module.css";
+
+const formatTime = (time: number) => {
+  if (isNaN(time) || time === 0) return "00:00";
+  const minutes = Math.floor(time / 60);
+  const seconds = Math.floor(time % 60);
+  return `${minutes < 10 ? "0" : ""}${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+};
 
 export default function Bar() {
   const dispatch = useAppDispatch();
 
   const currentTrack = useAppSelector((state) => state.tracks.currentTrack);
   const isPlaying = useAppSelector((state) => state.tracks.isPlaying);
+  const isShuffled = useAppSelector((state) => state.tracks.isShuffled);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const [currentTime, setCurrentTime] = useState<number>(0);
+  const [duration, setDuration] = useState<number>(0);
+  const [volume, setVolume] = useState<number>(0.5);
+  const [isLoop, setIsLoop] = useState<boolean>(false);
 
   const togglePlay = () => {
     dispatch(setIsPlaying(!isPlaying));
   };
 
+  const handlePrev = () => {
+    dispatch(setPrevTrack());
+  };
+
+  const handleNext = () => {
+    dispatch(setNextTrack());
+  };
+
+  const handleLoop = () => {
+    if (audioRef.current) {
+      audioRef.current.loop = !isLoop;
+    }
+    setIsLoop(!isLoop);
+  };
+
+  const handleShuffle = () => {
+    dispatch(setIsShuffled(!isShuffled));
+  };
+
+  const handleEnded = () => {
+    if (!isLoop) {
+      dispatch(setNextTrack());
+    }
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newTime = Number(e.target.value);
+    if (audioRef.current) {
+      audioRef.current.currentTime = newTime;
+    }
+    setCurrentTime(newTime);
+  };
+
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setCurrentTime(audioRef.current.currentTime);
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
+    }
+  };
+
+  // Громкость
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newVolume = Number(e.target.value);
+    setVolume(newVolume);
+    if (audioRef.current) {
+      audioRef.current.volume = newVolume;
+    }
+  };
+
   useEffect(() => {
     if (!audioRef.current || !currentTrack) return;
+
+    audioRef.current.volume = volume;
 
     if (isPlaying) {
       audioRef.current.play().catch(() => {});
     } else {
       audioRef.current.pause();
     }
-  }, [isPlaying, currentTrack]);
+  }, [isPlaying, currentTrack, volume]);
 
   if (!currentTrack) {
     return null;
@@ -38,15 +112,30 @@ export default function Bar() {
       <audio
         ref={audioRef}
         src={currentTrack.track_file}
-        onEnded={() => dispatch(setIsPlaying(false))}
+        onTimeUpdate={handleTimeUpdate}
+        onLoadedMetadata={handleLoadedMetadata}
+        onEnded={handleEnded}
       />
 
       <div className={styles.bar__content}>
-        <div className={styles.bar__playerProgress}></div>
+        <div className={styles.bar__time}>
+          {formatTime(currentTime)} / {formatTime(duration)}
+        </div>
+
+        <input
+          className={styles.bar__playerProgress}
+          type="range"
+          min={0}
+          max={duration || 0}
+          value={currentTime}
+          step={0.01}
+          onChange={handleSeek}
+        />
+
         <div className={styles.bar__playerBlock}>
           <div className={styles.bar__player}>
             <div className={styles.player__controls}>
-              <div className={styles.player__btnPrev}>
+              <div className={styles.player__btnPrev} onClick={handlePrev}>
                 <svg className={styles.player__btnPrevSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-prev"></use>
                 </svg>
@@ -65,17 +154,29 @@ export default function Bar() {
                 </svg>
               </div>
 
-              <div className={styles.player__btnNext}>
+              <div className={styles.player__btnNext} onClick={handleNext}>
                 <svg className={styles.player__btnNextSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-next"></use>
                 </svg>
               </div>
-              <div className={cn(styles.player__btnRepeat, styles.btnIcon)}>
+
+              <div
+                className={cn(styles.player__btnRepeat, styles.btnIcon, {
+                  [styles.btnIconActive]: isLoop,
+                })}
+                onClick={handleLoop}
+              >
                 <svg className={styles.player__btnRepeatSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-repeat"></use>
                 </svg>
               </div>
-              <div className={cn(styles.player__btnShuffle, styles.btnIcon)}>
+
+              <div
+                className={cn(styles.player__btnShuffle, styles.btnIcon, {
+                  [styles.btnIconActive]: isShuffled,
+                })}
+                onClick={handleShuffle}
+              >
                 <svg className={styles.player__btnShuffleSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-shuffle"></use>
                 </svg>
@@ -127,6 +228,11 @@ export default function Bar() {
                   className={cn(styles.volume__progressLine, styles.btn)}
                   type="range"
                   name="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={volume}
+                  onChange={handleVolumeChange}
                 />
               </div>
             </div>
